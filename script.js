@@ -32,7 +32,7 @@ const TRANSLATIONS = {
     "hero.switch_photo": "Tampilkan foto",
     "hero.switch_sub": "Ganti potret",
     "hero.view_cv": "Lihat CV",
-    "hero.cv_url": "https://drive.google.com/file/d/1Zn5VZEZ1mlzLSJ4uscJslg3bxF_FZVQk/view?usp=sharing",
+    "hero.cv_url": "https://drive.google.com/file/d/1sCihomI5TcwVGWuXB_B7Wl2ohQNiQMnC/view?usp=sharing",
 
     // About
     "about.title": "Tentang",
@@ -124,7 +124,7 @@ const TRANSLATIONS = {
     "hero.switch_photo": "Show photo",
     "hero.switch_sub": "Switch portrait",
     "hero.view_cv": "View CV",
-    "hero.cv_url": "https://drive.google.com/file/d/1tJTwiZFh4bpLMKk-rZNEKOCXDLAj1Wkn/view?usp=sharing",
+    "hero.cv_url": "https://drive.google.com/file/d/16dNHf61VfUjCmAkZOtsaKaXmtVM1SvGp/view?usp=sharing",
 
     // About
     "about.title": "About",
