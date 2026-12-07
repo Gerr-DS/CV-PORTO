@@ -1375,6 +1375,7 @@ img, svg { display: block; max-width: 100%; }
   .hero-stage { max-width: min(86vw, 720px); }
   .hero-panels { grid-template-columns: 1fr; }
   .hero-panels .panel.stats { grid-column: auto; }
+  .about-grid > .lead { text-align: center; }
   .skills-grid { grid-template-columns: 1fr; }
   .stats dd { font-size: 28px; }
   .hero-name { font-size: clamp(30px, 9.4vw, 44px); }
