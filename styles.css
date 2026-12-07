@@ -1475,7 +1475,12 @@ img, svg { display: block; max-width: 100%; }
   .hero-panels { grid-column: 1 / -1; grid-row: 2; width: min(100%, 320px); justify-self: start; transform: translateY(6px); }
   .hero { min-height: 860px; }
   .hero-intro { transform: translate(-1.8vw, -16%); }
-  .skills-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+}
+
+/* Tablet & Layar Menengah (601–940px): skills 2 kolom, poin ke-3 melebar penuh */
+@media (max-width: 940px) and (min-width: 601px) {
+  .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skills-grid .skill:last-child { grid-column: 1 / -1; }
 }
 
 /* Tablet Portrait & Foldable (860px kebawah): susunan vertikal terstruktur */
@@ -1551,10 +1556,9 @@ img, svg { display: block; max-width: 100%; }
   .about-grid, .project-gallery { grid-template-columns: 1fr; }
 }
 
-/* Tablet (601–860px): potret proporsional & skills 2 kolom rapi */
+/* Tablet (601–860px): potret proporsional */
 @media (max-width: 860px) and (min-width: 601px) {
   .hero-stage { max-width: min(74vw, 600px); }
-  .skills-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* Smartphone Standar (≤600px): panel ditumpuk 1 kolom & navbar fleksibel */
