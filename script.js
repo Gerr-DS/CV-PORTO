@@ -1468,10 +1468,6 @@ observeReveal(document);
   const cloud3 = skySec ? skySec.querySelector(".sky-cloud-3") : null;
   const birds = skySec ? skySec.querySelector(".sky-birds") : null;
 
-  const certSec = document.getElementById("certificate");
-  const certStage = certSec ? certSec.querySelector(".certificate-stage") : null;
-  let quakeTimeout = null;
-
   const navLinks = [...document.querySelectorAll(".nav-links a, .nav-cta")];
   const sectionIds = ["about", "skills", "projects", "certificate", "contact"];
   const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
@@ -1520,19 +1516,7 @@ observeReveal(document);
       if (heroStage) heroStage.style.transform = `translateY(${(y * 0.08).toFixed(1)}px)`;
     }
 
-    // 5. Efek Berayun Kiri-Kanan pada Bingkai Sertifikat saat di-scroll
-    if (certStage && !document.querySelector(".certificate-gallery.has-selection")) {
-      const cRect = certSec.getBoundingClientRect();
-      if (cRect.top < window.innerHeight + 180 && cRect.bottom > -180 && Math.abs(deltaY) > 0.3) {
-        certStage.classList.add("is-quake");
-        clearTimeout(quakeTimeout);
-        quakeTimeout = setTimeout(() => {
-          certStage.classList.remove("is-quake");
-        }, 900);
-      }
-    }
-
-    // 6. Active Nav Spy (highlight tautan navbar saat scroll)
+    // 5. Active Nav Spy (highlight tautan navbar saat scroll)
     const viewCenter = y + window.innerHeight * 0.35;
     let currentActiveId = "";
     for (let i = sections.length - 1; i >= 0; i--) {
@@ -1572,23 +1556,6 @@ observeReveal(document);
     },
     { passive: true }
   );
-
-  // Goyangan berayun juga aktif saat pengguna menggeser galeri sertifikat secara horizontal
-  if (certStage) {
-    certStage.addEventListener(
-      "scroll",
-      () => {
-        if (!document.querySelector(".certificate-gallery.has-selection")) {
-          certStage.classList.add("is-quake");
-          clearTimeout(quakeTimeout);
-          quakeTimeout = setTimeout(() => {
-            certStage.classList.remove("is-quake");
-          }, 900);
-        }
-      },
-      { passive: true }
-    );
-  }
 
   // Inisialisasi posisi awal saat dimuat
   requestAnimationFrame(updateScrollEffects);

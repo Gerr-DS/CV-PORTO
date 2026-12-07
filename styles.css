@@ -1147,65 +1147,6 @@ img, svg { display: block; max-width: 100%; }
 .certificate-frame-button.is-active .certificate-frame { transform: translateY(-11px) scale(1.045) rotate(0deg); box-shadow: 0 18px 25px rgba(12, 19, 28, 0.27), 0 0 0 2px rgba(10, 122, 140, 0.44), inset 0 1px 1px rgba(255, 255, 255, 0.65); }
 .certificate-frame-button:focus-visible { outline: none; }
 .certificate-frame-button:focus-visible .certificate-frame { outline: 3px solid var(--teal); outline-offset: 4px; }
-
-/* ---------- Efek Berayun Kiri ke Kanan pada Bingkai Sertifikat saat Scroll ---------- */
-.certificate-stage.is-quake .certificate-rail {
-  animation: railSway 0.78s ease-in-out infinite alternate;
-}
-@keyframes railSway {
-  0% { transform: translateX(-4px); }
-  100% { transform: translateX(4px); }
-}
-
-.certificate-stage.is-quake .certificate-cord {
-  transform-origin: 50% 0;
-  animation: cordSwing 0.75s ease-in-out infinite alternate;
-}
-@keyframes cordSwing {
-  0% { transform: translateX(-50%) rotate(-14deg); }
-  100% { transform: translateX(-50%) rotate(14deg); }
-}
-
-.certificate-stage.is-quake .certificate-frame {
-  transform-origin: 50% -34px; /* Poros gantungan tali tepat di atas rel */
-  animation: frameSwing 0.75s ease-in-out infinite alternate;
-}
-
-@keyframes frameSwing {
-  0% {
-    transform: rotate(calc(var(--frame-tilt, 0deg) - 15deg)) translateX(-14px);
-  }
-  100% {
-    transform: rotate(calc(var(--frame-tilt, 0deg) + 15deg)) translateX(14px);
-  }
-}
-
-/* Variasi ritme berayun antar bingkai agar gerakannya alami seperti bandul fisik yang saling bersilangan */
-.certificate-stage.is-quake .certificate-frame-button:nth-of-type(2n) .certificate-cord,
-.certificate-stage.is-quake .certificate-frame-button:nth-of-type(2n) .certificate-frame {
-  animation-duration: 0.84s;
-  animation-direction: alternate-reverse;
-  animation-delay: 0.08s;
-}
-
-.certificate-stage.is-quake .certificate-frame-button:nth-of-type(3n) .certificate-cord,
-.certificate-stage.is-quake .certificate-frame-button:nth-of-type(3n) .certificate-frame {
-  animation-duration: 0.70s;
-  animation-delay: 0.04s;
-}
-
-.certificate-stage.is-quake .certificate-frame-button:nth-of-type(4n) .certificate-cord,
-.certificate-stage.is-quake .certificate-frame-button:nth-of-type(4n) .certificate-frame {
-  animation-duration: 0.90s;
-  animation-direction: alternate-reverse;
-  animation-delay: 0.12s;
-}
-
-.certificate-stage.is-quake .certificate-frame-button:nth-of-type(5n) .certificate-cord,
-.certificate-stage.is-quake .certificate-frame-button:nth-of-type(5n) .certificate-frame {
-  animation-duration: 0.78s;
-  animation-delay: 0.16s;
-}
 .certificate-print { position: relative; display: flex; width: 100%; height: 100%; flex-direction: column; align-items: center; overflow: hidden; padding: 9px 6px 7px; border: 1px solid color-mix(in srgb, var(--print-ink) 24%, transparent); background: var(--print-paper); color: var(--print-ink); text-align: center; }
 .certificate-print::before { content: ""; position: absolute; inset: 5px; border: 1px solid color-mix(in srgb, var(--print-accent) 69%, transparent); pointer-events: none; }
 .certificate-print::after { content: ""; position: absolute; top: -18%; right: -38%; width: 70%; aspect-ratio: 1; border-radius: 50%; background: var(--print-accent); opacity: 0.09; }
