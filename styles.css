@@ -1165,10 +1165,54 @@ img, svg { display: block; max-width: 100%; }
 .certificate-frame-toeic { --print-paper: #f6f2e8; --print-ink: #1f2e4d; --print-accent: #b58435; background: linear-gradient(135deg, #162138, #7b6c4a 26%, #243554 57%, #c4a468 82%, #19263f); }
 .certificate-frame-caption { display: -webkit-box; min-height: 31px; max-width: 100%; margin-top: 10px; overflow: hidden; color: var(--ink-soft); font-size: 10px; font-weight: 600; line-height: 1.35; text-align: center; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .certificate-frame-button.is-active .certificate-frame-caption { color: var(--teal); }
-.certificate-gallery.has-selection .certificate-stage { overflow: visible; }
-.certificate-gallery.has-selection .certificate-frames { width: 100%; min-width: 0; grid-template-columns: minmax(190px, clamp(230px, 31vw, 330px)); justify-content: center; gap: 0; }
+.certificate-gallery.has-selection .certificate-stage { overflow: visible; touch-action: pan-y; user-select: none; --selected-frame-w: clamp(230px, 31vw, 330px); }
+.certificate-gallery.has-selection .certificate-frames { width: 100%; min-width: 0; grid-template-columns: minmax(190px, var(--selected-frame-w)); justify-content: center; gap: 0; }
 .certificate-gallery.has-selection .certificate-frame-button:not(.is-active) { display: none; }
+.certificate-gallery.has-selection .certificate-frame-button.is-active { cursor: grab; transform: translateX(var(--drag-x, 0px)); transition: transform 280ms var(--ease); }
+.certificate-gallery.has-selection .certificate-stage.is-dragging .certificate-frame-button.is-active { cursor: grabbing; transition: none; }
 .certificate-gallery.has-selection .certificate-frame-button.is-active .certificate-frame { transform: translateY(-6px) rotate(0deg); }
+.certificate-gallery.has-selection .certificate-frame-button.is-enter-next .certificate-frame { animation: certSlideFromRight 300ms var(--ease); }
+.certificate-gallery.has-selection .certificate-frame-button.is-enter-prev .certificate-frame { animation: certSlideFromLeft 300ms var(--ease); }
+@keyframes certSlideFromRight {
+  from { opacity: 0.35; transform: translateX(34px) translateY(-6px); }
+  to { opacity: 1; transform: translateX(0) translateY(-6px); }
+}
+@keyframes certSlideFromLeft {
+  from { opacity: 0.35; transform: translateX(-34px) translateY(-6px); }
+  to { opacity: 1; transform: translateX(0) translateY(-6px); }
+}
+.certificate-stage-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: rgba(238, 243, 244, 0.92);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(11, 16, 38, 0.12);
+  transform: translateY(-50%);
+  transition: color 200ms, background-color 200ms, border-color 200ms, transform 200ms, box-shadow 200ms;
+}
+.certificate-stage-nav[hidden] { display: none; }
+.certificate-stage-nav:hover,
+.certificate-stage-nav:focus-visible {
+  transform: translateY(calc(-50% - 2px));
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--paper);
+  box-shadow: 0 10px 20px rgba(10, 122, 140, 0.24);
+}
+.certificate-stage-prev { left: max(8px, calc(50% - var(--selected-frame-w, 330px) / 2 - clamp(52px, 5vw, 72px))); }
+.certificate-stage-next { right: max(8px, calc(50% - var(--selected-frame-w, 330px) / 2 - clamp(52px, 5vw, 72px))); }
 .certificate-gallery.has-selection .certificate-seal { width: clamp(40px, 4.2vw, 54px); margin: 12% 0 7%; }
 .certificate-gallery.has-selection .certificate-art-kicker { font-size: clamp(8px, 0.8vw, 10px); }
 .certificate-gallery.has-selection .certificate-art-title { margin: 12px 0 8px; font-size: clamp(20px, 2.2vw, 30px); }
@@ -1182,9 +1226,7 @@ img, svg { display: block; max-width: 100%; }
 .certificate-detail h3 { margin: 0 0 6px; font-family: var(--display); font-size: clamp(23px, 2.6vw, 32px); font-weight: 800; line-height: 1.02; }
 .certificate-description { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
 .certificate-detail-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 9px; }
-.certificate-nav { display: inline-flex; width: 42px; height: 42px; align-items: center; justify-content: center; border: 1px solid var(--rule); border-radius: 50%; background: transparent; color: var(--ink); font-size: 17px; cursor: pointer; transition: color 200ms, background-color 200ms, border-color 200ms, transform 200ms; }
-.certificate-nav:hover { transform: translateY(-2px); border-color: var(--teal); background: var(--teal); color: var(--paper); }
-.certificate-open { display: inline-flex; align-items: center; gap: 8px; margin-left: 5px; padding: 11px 17px; border: 1px solid var(--teal); background: rgba(238, 243, 244, 0.8); color: var(--teal); clip-path: var(--cut); font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; transition: background-color 200ms, color 200ms, transform 200ms; }
+.certificate-open { display: inline-flex; align-items: center; gap: 8px; padding: 11px 17px; border: 1px solid var(--teal); background: rgba(238, 243, 244, 0.8); color: var(--teal); clip-path: var(--cut); font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; transition: background-color 200ms, color 200ms, transform 200ms; }
 .certificate-open:hover { transform: translateY(-2px); background: var(--teal); color: var(--paper); }
 .certificate-back { padding: 8px 0 8px 10px; border: 0; background: transparent; color: var(--ink-soft); font: 500 10px/1.4 var(--body); text-align: left; cursor: pointer; }
 .certificate-back:hover { color: var(--teal); }
@@ -1193,17 +1235,21 @@ img, svg { display: block; max-width: 100%; }
   .certificate-stage { margin-right: calc(var(--gutter) * -1); margin-left: calc(var(--gutter) * -1); padding-right: var(--gutter); padding-left: var(--gutter); scroll-padding-inline: var(--gutter); }
 }
 @media (max-width: 620px) {
-  .certificate-gallery.has-selection .certificate-frames { grid-template-columns: minmax(190px, min(68vw, 280px)); }
+  .certificate-gallery.has-selection .certificate-stage { --selected-frame-w: min(62vw, 250px); }
+  .certificate-gallery.has-selection .certificate-frames { grid-template-columns: minmax(170px, var(--selected-frame-w)); }
+  .certificate-stage-nav { width: 38px; height: 38px; font-size: 16px; }
+  .certificate-stage-prev { left: max(8px, calc(50% - var(--selected-frame-w) / 2 - 48px)); }
+  .certificate-stage-next { right: max(8px, calc(50% - var(--selected-frame-w) / 2 - 48px)); }
   .certificate-gallery.has-selection .certificate-art-description { font-size: clamp(10px, 3vw, 12px); }
   .certificate-detail { flex-direction: column; gap: 17px; }
   .certificate-detail-copy { width: 100%; }
   .certificate-detail-actions { width: 100%; flex-wrap: wrap; }
-  .certificate-open { margin-left: auto; }
-  .certificate-back { order: 2; width: 100%; }
+  .certificate-open { margin-left: 0; }
+  .certificate-back { order: 2; width: 100%; padding-left: 0; }
   .certificate-frame-caption { font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .certificate-frame, .certificate-nav, .certificate-open { transition: none; }
+  .certificate-frame, .certificate-stage-nav, .certificate-open, .certificate-frame-button { transition: none; animation: none; }
   .certificate-stage { scroll-behavior: auto; }
 }
 
@@ -1426,6 +1472,10 @@ img, svg { display: block; max-width: 100%; }
   .project-gondola { width: clamp(54px, 17vw, 66px); }
   .project-open-link { padding: 8px 10px; font-size: 10px; }
   .certificate-frames { min-width: 920px; }
+  .certificate-gallery.has-selection .certificate-stage { --selected-frame-w: min(58vw, 220px); }
+  .certificate-stage-nav { width: 34px; height: 34px; font-size: 15px; }
+  .certificate-stage-prev { left: max(6px, calc(50% - var(--selected-frame-w) / 2 - 42px)); }
+  .certificate-stage-next { right: max(6px, calc(50% - var(--selected-frame-w) / 2 - 42px)); }
   .back-to-top { bottom: 14px; right: 14px; width: 38px; height: 38px; }
   .back-to-top svg { width: 38px; height: 38px; }
 }

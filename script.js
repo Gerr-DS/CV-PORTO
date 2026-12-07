@@ -798,6 +798,7 @@ if (certificateGallery) {
   certificateGallery.innerHTML = `
     <div class="certificate-gallery-top" data-reveal style="--i: 1;"><span data-cert-rail-title>${escapeHTML(t("cert.rail"))}</span><span data-certificate-count>01 / ${String(CERTIFICATES.length).padStart(2, "0")}</span></div>
     <div class="certificate-stage" data-reveal style="--i: 2;" data-certificate-stage role="group" aria-label="${escapeHTML(t("cert.aria"))}">
+      <button class="certificate-stage-nav certificate-stage-prev" type="button" data-certificate-prev aria-label="${escapeHTML(t("cert.prev"))}" hidden>←</button>
       <div class="certificate-frames">
         <div class="certificate-rail" aria-hidden="true"><span></span></div>
         ${CERTIFICATES.map((certificate, index) => `
@@ -807,19 +808,23 @@ if (certificateGallery) {
             <span class="certificate-frame-caption">${escapeHTML(tText(certificate.title))}</span>
           </button>`).join("")}
       </div>
+      <button class="certificate-stage-nav certificate-stage-next" type="button" data-certificate-next aria-label="${escapeHTML(t("cert.next"))}" hidden>→</button>
     </div>
     <div class="certificate-detail" data-certificate-detail hidden aria-live="polite" aria-atomic="true">
       <div class="certificate-detail-copy"><p class="certificate-kind" data-certificate-kind></p><h3 data-certificate-title></h3><p class="certificate-description" data-certificate-description></p></div>
-      <div class="certificate-detail-actions"><button class="certificate-nav" type="button" data-certificate-prev aria-label="${escapeHTML(t("cert.prev"))}">←</button><button class="certificate-nav" type="button" data-certificate-next aria-label="${escapeHTML(t("cert.next"))}">→</button><a class="certificate-open" data-certificate-link target="_blank" rel="noopener noreferrer">${escapeHTML(t("cert.open"))} <span aria-hidden="true">↗</span></a><button class="certificate-back" type="button" data-certificate-back>${escapeHTML(t("cert.back"))}</button></div>
+      <div class="certificate-detail-actions"><a class="certificate-open" data-certificate-link target="_blank" rel="noopener noreferrer">${escapeHTML(t("cert.open"))} <span aria-hidden="true">↗</span></a><button class="certificate-back" type="button" data-certificate-back>${escapeHTML(t("cert.back"))}</button></div>
     </div>
     <span class="certificate-status" data-certificate-status role="status" aria-live="polite" aria-atomic="true"></span>
   `;
 
   let activeCertificate = 0;
+  const certificateStage = certificateGallery.querySelector("[data-certificate-stage]");
+  const certificatePrevBtn = certificateGallery.querySelector("[data-certificate-prev]");
+  const certificateNextBtn = certificateGallery.querySelector("[data-certificate-next]");
   const certificateButtons = [...certificateGallery.querySelectorAll("[data-certificate-index]")];
   const certificateDetail = certificateGallery.querySelector("[data-certificate-detail]");
 
-  showCertificate = function (index, announce = false, focusMode = certificateGallery.classList.contains("has-selection")) {
+  showCertificate = function (index, announce = false, focusMode = certificateGallery.classList.contains("has-selection"), direction = 0) {
     activeCertificate = (index + CERTIFICATES.length) % CERTIFICATES.length;
     const certificate = CERTIFICATES[activeCertificate];
     const certTitle = tText(certificate.title);
@@ -829,11 +834,23 @@ if (certificateGallery) {
     certificateButtons.forEach((button, i) => {
       const active = i === activeCertificate;
       button.classList.toggle("is-active", active);
+      button.classList.remove("is-enter-next", "is-enter-prev");
+      button.style.removeProperty("--drag-x");
       button.setAttribute("aria-pressed", String(active));
     });
 
+    if (focusMode && direction !== 0) {
+      const activeButton = certificateButtons[activeCertificate];
+      if (activeButton) {
+        void activeButton.offsetWidth;
+        activeButton.classList.add(direction > 0 ? "is-enter-next" : "is-enter-prev");
+      }
+    }
+
     certificateGallery.querySelector("[data-certificate-count]").textContent = `${String(activeCertificate + 1).padStart(2, "0")} / ${String(CERTIFICATES.length).padStart(2, "0")}`;
     certificateGallery.classList.toggle("has-selection", focusMode);
+    if (certificatePrevBtn) certificatePrevBtn.hidden = !focusMode;
+    if (certificateNextBtn) certificateNextBtn.hidden = !focusMode;
     certificateDetail.hidden = !focusMode;
     certificateGallery.querySelector("[data-certificate-kind]").textContent = certKind;
     certificateGallery.querySelector("[data-certificate-title]").textContent = certTitle;
@@ -880,19 +897,109 @@ if (certificateGallery) {
   };
 
   certificateButtons.forEach((button, index) => button.addEventListener("click", () => showCertificate(index, true, true)));
-  certificateGallery.querySelector("[data-certificate-prev]").addEventListener("click", () => showCertificate(activeCertificate - 1, true));
-  certificateGallery.querySelector("[data-certificate-next]").addEventListener("click", () => showCertificate(activeCertificate + 1, true));
+  certificatePrevBtn?.addEventListener("click", () => showCertificate(activeCertificate - 1, true, true, -1));
+  certificateNextBtn?.addEventListener("click", () => showCertificate(activeCertificate + 1, true, true, 1));
   certificateGallery.querySelector("[data-certificate-back]").addEventListener("click", () => {
     showCertificate(activeCertificate, false, false);
     certificateButtons[activeCertificate]?.focus({ preventScroll: true });
   });
-  certificateGallery.querySelector("[data-certificate-stage]").addEventListener("keydown", (event) => {
+  certificateStage.addEventListener("keydown", (event) => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
+    const isSelected = certificateGallery.classList.contains("has-selection");
     const next = event.key === "Home" ? 0 : event.key === "End" ? CERTIFICATES.length - 1 : activeCertificate + (event.key === "ArrowRight" ? 1 : -1);
-    showCertificate(next, true);
+    const dir = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    showCertificate(next, true, isSelected, dir);
     certificateButtons[activeCertificate].focus();
   });
+
+  // Geser / drag kiri & kanan untuk berpindah sertifikat di semua tampilan saat sertifikat dipilih
+  let certPointerId = null;
+  let certStartX = 0;
+  let certStartY = 0;
+  let certDeltaX = 0;
+  let certDragging = false;
+  let certSuppressClick = false;
+
+  const resetCertDrag = () => {
+    certPointerId = null;
+    certDragging = false;
+    certDeltaX = 0;
+    certificateStage.classList.remove("is-dragging");
+    certificateButtons[activeCertificate]?.style.removeProperty("--drag-x");
+  };
+
+  certificateStage.addEventListener("dragstart", (event) => {
+    if (certificateGallery.classList.contains("has-selection")) {
+      event.preventDefault();
+    }
+  });
+
+  certificateStage.addEventListener("click", (event) => {
+    if (certSuppressClick) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+
+  certificateStage.addEventListener("pointerdown", (event) => {
+    if (!certificateGallery.classList.contains("has-selection")) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.target.closest("[data-certificate-prev], [data-certificate-next]")) return;
+    certPointerId = event.pointerId;
+    certStartX = event.clientX;
+    certStartY = event.clientY;
+    certDeltaX = 0;
+    certDragging = false;
+  });
+
+  certificateStage.addEventListener("pointermove", (event) => {
+    if (certPointerId !== event.pointerId) return;
+    const dx = event.clientX - certStartX;
+    const dy = event.clientY - certStartY;
+
+    if (!certDragging) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+        resetCertDrag();
+        return;
+      }
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        certDragging = true;
+        certSuppressClick = true;
+        certificateStage.classList.add("is-dragging");
+        try {
+          certificateStage.setPointerCapture(event.pointerId);
+        } catch (_) {}
+      }
+    }
+
+    if (certDragging) {
+      certDeltaX = dx;
+      const offset = Math.max(-88, Math.min(88, dx * 0.45));
+      certificateButtons[activeCertificate]?.style.setProperty("--drag-x", `${offset}px`);
+    }
+  });
+
+  const endCertDrag = (event) => {
+    if (certPointerId !== event.pointerId) return;
+    const wasDragging = certDragging;
+    const finalDx = certDeltaX;
+    resetCertDrag();
+
+    if (wasDragging) {
+      if (finalDx <= -40) {
+        showCertificate(activeCertificate + 1, true, true, 1);
+      } else if (finalDx >= 40) {
+        showCertificate(activeCertificate - 1, true, true, -1);
+      }
+      setTimeout(() => {
+        certSuppressClick = false;
+      }, 0);
+    }
+  };
+
+  certificateStage.addEventListener("pointerup", endCertDrag);
+  certificateStage.addEventListener("pointercancel", endCertDrag);
   showCertificate(0);
 }
 
