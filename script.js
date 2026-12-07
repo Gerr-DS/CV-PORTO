@@ -737,7 +737,7 @@ const CERTIFICATES = [
       id: "Sertifikat bidang UI/UX yang selaras dengan kemampuan Figma, pemikiran kreatif, analisis, dan kolaborasi tim dalam mengembangkan konsep desain.",
       en: "UI/UX certificate aligning with Figma proficiency, creative thinking, analysis, and team collaboration in developing design concepts."
     },
-    link: "https://drive.google.com/file/d/12hZ6Q-zl95MJrsRI9kjNGWKkIZaex8DU/view"
+    link: "https://drive.google.com/file/d/1Zx2cyUdZ6-Sqwf-Du87409_OzktHx_IS/view?usp=sharing"
   },
   {
     title: { id: "SQL", en: "SQL" },
@@ -774,6 +774,18 @@ const CERTIFICATES = [
       en: "ETS TOEIC certificate demonstrating English language proficiency for professional communication and international workplace environments."
     },
     link: "https://drive.google.com/file/d/1vVZ7S4cckim2L9VgNG_Ra9SKSgL5KHzd/view?usp=sharing"
+  },
+  {
+    title: { id: "Cyber Hackathon 2026", en: "Cyber Hackathon 2026" },
+    kind: { id: "Kompetisi keamanan siber · 2026", en: "Cybersecurity competition · 2026" },
+    mark: "10",
+    style: "hackathon",
+    artDesc: { id: "Kompetisi keamanan siber dan tantangan teknis.", en: "Cybersecurity competition & technical challenges." },
+    desc: {
+      id: "Sertifikat Cyber Hackathon 2026 yang memperkuat pengalaman praktis di bidang keamanan siber, analisis kerentanan, dan kolaborasi tim dalam menyelesaikan tantangan teknis.",
+      en: "Cyber Hackathon 2026 certificate demonstrating practical experience in cybersecurity, vulnerability analysis, and collaborative technical challenge solving."
+    },
+    link: "https://drive.google.com/file/d/1Z2WSJmYGYGoCB5219ah8GiIxj16etGU6/view?usp=sharing"
   },
 ];
 
