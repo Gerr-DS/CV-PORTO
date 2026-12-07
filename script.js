@@ -812,9 +812,9 @@ if (certificateGallery) {
       </div>
       <button class="certificate-stage-nav certificate-stage-next" type="button" data-certificate-next aria-label="${escapeHTML(t("cert.next"))}" hidden>→</button>
     </div>
+    <div class="certificate-detail-actions" data-certificate-actions hidden><a class="certificate-open" data-certificate-link target="_blank" rel="noopener noreferrer">${escapeHTML(t("cert.open"))} <span aria-hidden="true">↗</span></a><button class="certificate-back" type="button" data-certificate-back>${escapeHTML(t("cert.back"))}</button></div>
     <div class="certificate-detail" data-certificate-detail hidden aria-live="polite" aria-atomic="true">
       <div class="certificate-detail-copy"><p class="certificate-kind" data-certificate-kind></p><h3 data-certificate-title></h3><p class="certificate-description" data-certificate-description></p></div>
-      <div class="certificate-detail-actions"><a class="certificate-open" data-certificate-link target="_blank" rel="noopener noreferrer">${escapeHTML(t("cert.open"))} <span aria-hidden="true">↗</span></a><button class="certificate-back" type="button" data-certificate-back>${escapeHTML(t("cert.back"))}</button></div>
     </div>
     <span class="certificate-status" data-certificate-status role="status" aria-live="polite" aria-atomic="true"></span>
   `;
@@ -823,6 +823,7 @@ if (certificateGallery) {
   const certificateStage = certificateGallery.querySelector("[data-certificate-stage]");
   const certificatePrevBtn = certificateGallery.querySelector("[data-certificate-prev]");
   const certificateNextBtn = certificateGallery.querySelector("[data-certificate-next]");
+  const certificateActions = certificateGallery.querySelector("[data-certificate-actions]");
   const certificateButtons = [...certificateGallery.querySelectorAll("[data-certificate-index]")];
   const certificateDetail = certificateGallery.querySelector("[data-certificate-detail]");
 
@@ -853,6 +854,7 @@ if (certificateGallery) {
     certificateGallery.classList.toggle("has-selection", focusMode);
     if (certificatePrevBtn) certificatePrevBtn.hidden = !focusMode;
     if (certificateNextBtn) certificateNextBtn.hidden = !focusMode;
+    if (certificateActions) certificateActions.hidden = !focusMode;
     certificateDetail.hidden = !focusMode;
     certificateGallery.querySelector("[data-certificate-kind]").textContent = certKind;
     certificateGallery.querySelector("[data-certificate-title]").textContent = certTitle;
