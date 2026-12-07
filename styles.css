@@ -1343,13 +1343,9 @@ img, svg { display: block; max-width: 100%; }
   transition: border-color 0.2s, background-color 0.2s, translate 0.3s var(--ease);
 }
 .contact-links .contact-link:hover { border-color: var(--teal); background-color: rgba(255, 255, 255, 0.04); translate: 0 -2px; }
-.contact-icon { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; padding: 9px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; background: rgba(255, 255, 255, 0.07); color: #fff; }
-.contact-icon svg { width: 100%; height: 100%; }
-.linkedin-icon { color: #0a66c2; background: rgba(10, 102, 194, 0.14); }
-.github-icon { color: #f6f7fb; }
-.email-icon { background: #fff; }
-.whatsapp-icon { color: #25d366; background: rgba(37, 211, 102, 0.13); }
-.instagram-icon { padding: 0; overflow: hidden; }
+.contact-icon { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; padding: 0; border: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); }
+.contact-icon svg { width: 100%; height: 100%; display: block; }
+.github-icon { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.25); }
 .contact-copy { display: grid; min-width: 0; gap: 2px; }
 .contact-platform { color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.25; }
 .contact-value { color: var(--ink-soft); font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
@@ -1520,7 +1516,7 @@ img, svg { display: block; max-width: 100%; }
     gap: 12px;
     font-size: 14px;
   }
-  .contact-icon { width: 40px; height: 40px; padding: 8px; border-radius: 10px; }
+  .contact-icon { width: 40px; height: 40px; padding: 0; border-radius: 10px; }
   .contact-platform { font-size: 14px; }
   .contact-value { font-size: 12px; }
 }
