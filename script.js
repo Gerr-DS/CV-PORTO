@@ -427,7 +427,11 @@ grid.innerHTML = `
     <p class="project-wheel-hint" data-project-wheel-hint>${escapeHTML(t("wheel.hint"))}</p>
   </div>
   <article class="project-detail" data-reveal style="--i: 2;" aria-live="polite" aria-atomic="true">
-    <div class="project-detail-cover"><img data-project-image src="${escapeHTML(PROJECTS[0].cover)}" alt="${escapeHTML(tText(PROJECTS[0].alt))}"></div>
+    <div class="project-detail-media">
+      <button type="button" class="project-nav-button" data-project-previous aria-label="${escapeHTML(t("wheel.prev"))}">←</button>
+      <div class="project-detail-cover"><img data-project-image src="${escapeHTML(PROJECTS[0].cover)}" alt="${escapeHTML(tText(PROJECTS[0].alt))}"></div>
+      <button type="button" class="project-nav-button" data-project-next aria-label="${escapeHTML(t("wheel.next"))}">→</button>
+    </div>
     <div class="project-detail-copy">
       <p class="project-tag" data-project-tag></p>
       <p class="project-number" data-project-number></p>
@@ -435,8 +439,6 @@ grid.innerHTML = `
       <p class="project-description" data-project-description></p>
       <p class="project-year" data-project-year></p>
       <div class="project-detail-actions">
-        <button type="button" class="project-nav-button" data-project-previous aria-label="${escapeHTML(t("wheel.prev"))}">←</button>
-        <button type="button" class="project-nav-button is-next" data-project-next aria-label="${escapeHTML(t("wheel.next"))}">→</button>
         <a class="project-open-link" data-project-link target="_blank" rel="noopener noreferrer">${escapeHTML(t("wheel.view_project"))} <span aria-hidden="true">↗</span></a>
       </div>
     </div>
