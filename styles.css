@@ -324,6 +324,20 @@ img, svg { display: block; max-width: 100%; }
 }
 .panel-value { margin: 0; font-weight: 500; font-size: 15px; }
 .panel-sub { margin: 2px 0 0; color: var(--ink-soft); font-size: 12px; }
+.panel-meta {
+  display: none;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--rule);
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.panel-meta li { display: flex; align-items: flex-start; gap: 9px; }
+.panel-meta .icon { width: 13px; height: 13px; margin-top: 2px; color: var(--teal); flex: none; }
 .stats dl { margin: 0; display: grid; gap: 10px; }
 .stats dl > div { display: flex; justify-content: space-between; align-items: baseline; }
 .stats dt { color: var(--ink-soft); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
@@ -1313,18 +1327,8 @@ img, svg { display: block; max-width: 100%; }
     grid-template-columns: repeat(2, 1fr);
   }
   .hero-panels .panel { padding: 14px 16px; }
-  .hero-meta {
-    order: 4;
-    width: 100%;
-    margin: 22px 0 0;
-    padding: 0 var(--gutter);
-    grid-template-columns: 1fr;
-    gap: 10px;
-    font-size: 11px;
-  }
-  .hero-meta li { align-items: flex-start; }
-  .hero-meta li > span { max-width: none; }
-  .hero-meta .icon { width: 13px; height: 13px; margin-top: 2px; }
+  .hero-meta { display: none; }
+  .panel-meta { display: grid; }
   .hero-bar {
     order: 5;
     position: static;
@@ -1414,6 +1418,7 @@ img, svg { display: block; max-width: 100%; }
   .hero-name { font-size: clamp(26px, 8.5vw, 32px); }
   .sec-title { font-size: clamp(30px, 9.5vw, 38px); }
   .hero-panels .panel { padding: 11px 13px; }
+  .panel-meta { margin-top: 11px; padding-top: 10px; gap: 7px; font-size: 10.5px; }
   .stats dd { font-size: 24px; }
   .hero-cta { padding: 10px 12px; font-size: 11.5px; }
   .project-wheel { width: min(100%, 290px); --wheel-orbit: clamp(68px, 22vw, 86px); }
