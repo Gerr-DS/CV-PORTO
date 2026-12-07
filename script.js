@@ -794,6 +794,14 @@ let showCertificate = null;
 let updateCertificateTexts = null;
 
 if (certificateGallery) {
+  const CERTIFICATES_PER_PAGE = 5;
+  const certificatePagesData = [];
+  for (let i = 0; i < CERTIFICATES.length; i += CERTIFICATES_PER_PAGE) {
+    certificatePagesData.push(
+      CERTIFICATES.slice(i, i + CERTIFICATES_PER_PAGE).map((cert, offset) => ({ cert, index: i + offset }))
+    );
+  }
+
   const certificateArtTitle = (title) => escapeHTML(title).replace(" · ", "<br>").replace(" ", "<br>");
   const certificateArtwork = (certificate) => `
     <span class="certificate-frame certificate-frame-${certificate.style}">
@@ -811,18 +819,25 @@ if (certificateGallery) {
 
   certificateGallery.innerHTML = `
     <div class="certificate-gallery-top" data-reveal style="--i: 1;"><span data-cert-rail-title>${escapeHTML(t("cert.rail"))}</span><span data-certificate-count>01 / ${String(CERTIFICATES.length).padStart(2, "0")}</span></div>
-    <div class="certificate-stage" data-reveal style="--i: 2;" data-certificate-stage role="group" aria-label="${escapeHTML(t("cert.aria"))}">
-      <button class="certificate-stage-nav certificate-stage-prev" type="button" data-certificate-prev aria-label="${escapeHTML(t("cert.prev"))}" hidden>←</button>
-      <div class="certificate-frames">
-        <div class="certificate-rail" aria-hidden="true"><span></span></div>
-        ${CERTIFICATES.map((certificate, index) => `
-          <button class="certificate-frame-button${index === 0 ? " is-active" : ""}" type="button" data-certificate-index="${index}" aria-label="${escapeHTML(t("cert.view_detail"))} ${escapeHTML(tText(certificate.title))}" aria-pressed="${index === 0}">
-            <span class="certificate-cord" aria-hidden="true"></span>
-            ${certificateArtwork(certificate)}
-            <span class="certificate-frame-caption">${escapeHTML(tText(certificate.title))}</span>
-          </button>`).join("")}
+    <div class="certificate-carousel" data-reveal style="--i: 2;">
+      <button class="certificate-stage-nav certificate-rail-nav certificate-stage-prev" type="button" data-certificate-rail-prev aria-label="${escapeHTML(t("cert.prev"))}">←</button>
+      <div class="certificate-stage" data-certificate-stage role="group" aria-label="${escapeHTML(t("cert.aria"))}">
+        <button class="certificate-stage-nav certificate-stage-prev" type="button" data-certificate-prev aria-label="${escapeHTML(t("cert.prev"))}" hidden>←</button>
+        <div class="certificate-pages" data-certificate-pages>
+          ${certificatePagesData.map((pageItems, pageIndex) => `
+            <div class="certificate-page${pageIndex === 0 ? " is-active-page" : ""}" data-certificate-page="${pageIndex}">
+              <div class="certificate-rail" aria-hidden="true"><span></span></div>
+              ${pageItems.map(({ cert: certificate, index }) => `
+                <button class="certificate-frame-button${index === 0 ? " is-active" : ""}" type="button" data-certificate-index="${index}" aria-label="${escapeHTML(t("cert.view_detail"))} ${escapeHTML(tText(certificate.title))}" aria-pressed="${index === 0}">
+                  <span class="certificate-cord" aria-hidden="true"></span>
+                  ${certificateArtwork(certificate)}
+                  <span class="certificate-frame-caption">${escapeHTML(tText(certificate.title))}</span>
+                </button>`).join("")}
+            </div>`).join("")}
+        </div>
+        <button class="certificate-stage-nav certificate-stage-next" type="button" data-certificate-next aria-label="${escapeHTML(t("cert.next"))}" hidden>→</button>
       </div>
-      <button class="certificate-stage-nav certificate-stage-next" type="button" data-certificate-next aria-label="${escapeHTML(t("cert.next"))}" hidden>→</button>
+      <button class="certificate-stage-nav certificate-rail-nav certificate-stage-next" type="button" data-certificate-rail-next aria-label="${escapeHTML(t("cert.next"))}">→</button>
     </div>
     <div class="certificate-detail-actions" data-certificate-actions hidden><a class="certificate-open" data-certificate-link target="_blank" rel="noopener noreferrer">${escapeHTML(t("cert.open"))} <span aria-hidden="true">↗</span></a><button class="certificate-back" type="button" data-certificate-back>${escapeHTML(t("cert.back"))}</button></div>
     <div class="certificate-detail" data-certificate-detail hidden aria-live="polite" aria-atomic="true">
@@ -833,18 +848,60 @@ if (certificateGallery) {
 
   let activeCertificate = 0;
   const certificateStage = certificateGallery.querySelector("[data-certificate-stage]");
+  const certificatePages = [...certificateGallery.querySelectorAll("[data-certificate-page]")];
+  const certificateRailPrevBtn = certificateGallery.querySelector("[data-certificate-rail-prev]");
+  const certificateRailNextBtn = certificateGallery.querySelector("[data-certificate-rail-next]");
   const certificatePrevBtn = certificateGallery.querySelector("[data-certificate-prev]");
   const certificateNextBtn = certificateGallery.querySelector("[data-certificate-next]");
   const certificateActions = certificateGallery.querySelector("[data-certificate-actions]");
   const certificateButtons = [...certificateGallery.querySelectorAll("[data-certificate-index]")];
   const certificateDetail = certificateGallery.querySelector("[data-certificate-detail]");
 
+  const updateRailNavState = () => {
+    if (!certificateStage || certificateGallery.classList.contains("has-selection")) return;
+    const maxScroll = Math.max(0, certificateStage.scrollWidth - certificateStage.clientWidth);
+    if (certificateRailPrevBtn) certificateRailPrevBtn.disabled = certificateStage.scrollLeft <= 6;
+    if (certificateRailNextBtn) certificateRailNextBtn.disabled = certificateStage.scrollLeft >= maxScroll - 6;
+  };
+
+  const scrollRailByDirection = (dir) => {
+    if (!certificateStage) return;
+    const maxScroll = Math.max(0, certificateStage.scrollWidth - certificateStage.clientWidth);
+    if (maxScroll <= 0) return;
+    const step = window.innerWidth > 860 ? certificateStage.clientWidth : Math.max(220, Math.round(certificateStage.clientWidth * 0.85));
+    const target = Math.max(0, Math.min(maxScroll, certificateStage.scrollLeft + dir * step));
+    certificateStage.scrollTo({ left: target, behavior: "smooth" });
+  };
+
+  const scrollRailToCertificate = (index, smooth = false) => {
+    if (!certificateStage) return;
+    const pageIndex = Math.floor(index / CERTIFICATES_PER_PAGE);
+    if (window.innerWidth > 860) {
+      const targetPage = certificatePages[pageIndex];
+      if (targetPage) {
+        certificateStage.scrollTo({ left: targetPage.offsetLeft, behavior: smooth ? "smooth" : "auto" });
+      }
+    } else {
+      const btn = certificateButtons[index];
+      if (btn) {
+        const target = Math.max(0, btn.offsetLeft - (certificateStage.clientWidth - btn.offsetWidth) / 2);
+        certificateStage.scrollTo({ left: target, behavior: smooth ? "smooth" : "auto" });
+      }
+    }
+    updateRailNavState();
+  };
+
   showCertificate = function (index, announce = false, focusMode = certificateGallery.classList.contains("has-selection"), direction = 0) {
     activeCertificate = (index + CERTIFICATES.length) % CERTIFICATES.length;
+    const activePageIndex = Math.floor(activeCertificate / CERTIFICATES_PER_PAGE);
     const certificate = CERTIFICATES[activeCertificate];
     const certTitle = tText(certificate.title);
     const certKind = tText(certificate.kind);
     const certDesc = tText(certificate.desc);
+
+    certificatePages.forEach((page, pIdx) => {
+      page.classList.toggle("is-active-page", pIdx === activePageIndex);
+    });
 
     certificateButtons.forEach((button, i) => {
       const active = i === activeCertificate;
@@ -864,6 +921,8 @@ if (certificateGallery) {
 
     certificateGallery.querySelector("[data-certificate-count]").textContent = `${String(activeCertificate + 1).padStart(2, "0")} / ${String(CERTIFICATES.length).padStart(2, "0")}`;
     certificateGallery.classList.toggle("has-selection", focusMode);
+    if (certificateRailPrevBtn) certificateRailPrevBtn.hidden = focusMode;
+    if (certificateRailNextBtn) certificateRailNextBtn.hidden = focusMode;
     if (certificatePrevBtn) certificatePrevBtn.hidden = !focusMode;
     if (certificateNextBtn) certificateNextBtn.hidden = !focusMode;
     if (certificateActions) certificateActions.hidden = !focusMode;
@@ -873,6 +932,10 @@ if (certificateGallery) {
     certificateGallery.querySelector("[data-certificate-description]").textContent = certDesc;
     certificateGallery.querySelector("[data-certificate-link]").href = certificate.link;
 
+    if (!focusMode) {
+      requestAnimationFrame(updateRailNavState);
+    }
+
     if (announce) {
       certificateGallery.querySelector("[data-certificate-status]").textContent = `${certTitle}, ${activeCertificate + 1} ${t("cert.of")} ${CERTIFICATES.length}`;
     }
@@ -881,12 +944,11 @@ if (certificateGallery) {
   updateCertificateTexts = function () {
     const railTitle = certificateGallery.querySelector("[data-cert-rail-title]");
     if (railTitle) railTitle.textContent = t("cert.rail");
-    const stage = certificateGallery.querySelector("[data-certificate-stage]");
-    if (stage) stage.setAttribute("aria-label", t("cert.aria"));
-    const prevBtn = certificateGallery.querySelector("[data-certificate-prev]");
-    if (prevBtn) prevBtn.setAttribute("aria-label", t("cert.prev"));
-    const nextBtn = certificateGallery.querySelector("[data-certificate-next]");
-    if (nextBtn) nextBtn.setAttribute("aria-label", t("cert.next"));
+    if (certificateStage) certificateStage.setAttribute("aria-label", t("cert.aria"));
+    if (certificateRailPrevBtn) certificateRailPrevBtn.setAttribute("aria-label", t("cert.prev"));
+    if (certificateRailNextBtn) certificateRailNextBtn.setAttribute("aria-label", t("cert.next"));
+    if (certificatePrevBtn) certificatePrevBtn.setAttribute("aria-label", t("cert.prev"));
+    if (certificateNextBtn) certificateNextBtn.setAttribute("aria-label", t("cert.next"));
     const openLink = certificateGallery.querySelector("[data-certificate-link]");
     if (openLink) openLink.innerHTML = `${escapeHTML(t("cert.open"))} <span aria-hidden="true">↗</span>`;
     const backBtn = certificateGallery.querySelector("[data-certificate-back]");
@@ -913,10 +975,15 @@ if (certificateGallery) {
   };
 
   certificateButtons.forEach((button, index) => button.addEventListener("click", () => showCertificate(index, true, true)));
+  certificateRailPrevBtn?.addEventListener("click", () => scrollRailByDirection(-1));
+  certificateRailNextBtn?.addEventListener("click", () => scrollRailByDirection(1));
+  certificateStage?.addEventListener("scroll", updateRailNavState, { passive: true });
+  window.addEventListener("resize", updateRailNavState);
   certificatePrevBtn?.addEventListener("click", () => showCertificate(activeCertificate - 1, true, true, -1));
   certificateNextBtn?.addEventListener("click", () => showCertificate(activeCertificate + 1, true, true, 1));
   certificateGallery.querySelector("[data-certificate-back]").addEventListener("click", () => {
     showCertificate(activeCertificate, false, false);
+    scrollRailToCertificate(activeCertificate, false);
     certificateButtons[activeCertificate]?.focus({ preventScroll: true });
   });
   certificateStage.addEventListener("keydown", (event) => {
@@ -926,29 +993,30 @@ if (certificateGallery) {
     const next = event.key === "Home" ? 0 : event.key === "End" ? CERTIFICATES.length - 1 : activeCertificate + (event.key === "ArrowRight" ? 1 : -1);
     const dir = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     showCertificate(next, true, isSelected, dir);
+    if (!isSelected) scrollRailToCertificate(activeCertificate, true);
     certificateButtons[activeCertificate].focus();
   });
 
-  // Geser / drag kiri & kanan untuk berpindah sertifikat di semua tampilan saat sertifikat dipilih
+  // Geser / drag kiri & kanan di rel maupun saat sertifikat dipilih (untuk semua tampilan)
   let certPointerId = null;
   let certStartX = 0;
   let certStartY = 0;
+  let certStartScrollLeft = 0;
   let certDeltaX = 0;
   let certDragging = false;
+  let certDragMode = "detail"; // "detail" | "rail"
   let certSuppressClick = false;
 
   const resetCertDrag = () => {
     certPointerId = null;
     certDragging = false;
     certDeltaX = 0;
-    certificateStage.classList.remove("is-dragging");
+    certificateStage.classList.remove("is-dragging", "is-rail-dragging");
     certificateButtons[activeCertificate]?.style.removeProperty("--drag-x");
   };
 
   certificateStage.addEventListener("dragstart", (event) => {
-    if (certificateGallery.classList.contains("has-selection")) {
-      event.preventDefault();
-    }
+    event.preventDefault();
   });
 
   certificateStage.addEventListener("click", (event) => {
@@ -959,12 +1027,17 @@ if (certificateGallery) {
   }, true);
 
   certificateStage.addEventListener("pointerdown", (event) => {
-    if (!certificateGallery.classList.contains("has-selection")) return;
-    if (event.pointerType === "mouse" && event.button !== 0) return;
     if (event.target.closest("[data-certificate-prev], [data-certificate-next]")) return;
+    const isSelected = certificateGallery.classList.contains("has-selection");
+    // Di mode rel, biarkan sentuhan HP memakai scroll-snap native yang mulus;
+    // untuk mouse/pen di desktop aktifkan klik-tarik kiri/kanan.
+    if (!isSelected && event.pointerType === "touch") return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    certDragMode = isSelected ? "detail" : "rail";
     certPointerId = event.pointerId;
     certStartX = event.clientX;
     certStartY = event.clientY;
+    certStartScrollLeft = certificateStage.scrollLeft;
     certDeltaX = 0;
     certDragging = false;
   });
@@ -979,10 +1052,10 @@ if (certificateGallery) {
         resetCertDrag();
         return;
       }
-      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
         certDragging = true;
         certSuppressClick = true;
-        certificateStage.classList.add("is-dragging");
+        certificateStage.classList.add(certDragMode === "rail" ? "is-rail-dragging" : "is-dragging");
         try {
           certificateStage.setPointerCapture(event.pointerId);
         } catch (_) {}
@@ -991,22 +1064,41 @@ if (certificateGallery) {
 
     if (certDragging) {
       certDeltaX = dx;
-      const offset = Math.max(-88, Math.min(88, dx * 0.45));
-      certificateButtons[activeCertificate]?.style.setProperty("--drag-x", `${offset}px`);
+      if (certDragMode === "rail") {
+        certificateStage.scrollLeft = certStartScrollLeft - dx;
+      } else {
+        const offset = Math.max(-88, Math.min(88, dx * 0.45));
+        certificateButtons[activeCertificate]?.style.setProperty("--drag-x", `${offset}px`);
+      }
     }
   });
 
   const endCertDrag = (event) => {
     if (certPointerId !== event.pointerId) return;
     const wasDragging = certDragging;
+    const mode = certDragMode;
     const finalDx = certDeltaX;
     resetCertDrag();
 
     if (wasDragging) {
-      if (finalDx <= -40) {
-        showCertificate(activeCertificate + 1, true, true, 1);
-      } else if (finalDx >= 40) {
-        showCertificate(activeCertificate - 1, true, true, -1);
+      if (mode === "rail") {
+        if (window.innerWidth > 860) {
+          if (finalDx <= -45) {
+            scrollRailByDirection(1);
+          } else if (finalDx >= 45) {
+            scrollRailByDirection(-1);
+          } else {
+            const page = Math.round(certificateStage.scrollLeft / Math.max(1, certificateStage.clientWidth));
+            certificateStage.scrollTo({ left: page * certificateStage.clientWidth, behavior: "smooth" });
+          }
+        }
+        updateRailNavState();
+      } else {
+        if (finalDx <= -40) {
+          showCertificate(activeCertificate + 1, true, true, 1);
+        } else if (finalDx >= 40) {
+          showCertificate(activeCertificate - 1, true, true, -1);
+        }
       }
       setTimeout(() => {
         certSuppressClick = false;
