@@ -567,7 +567,7 @@ function animateWheel(now) {
       currentVelocity = 0;
       lastInteractionTime = Date.now();
     }
-  } else if (!isDragging && !isHovered && !reduced && (Date.now() - lastInteractionTime > IDLE_DELAY)) {
+  } else if (!isDragging && !isHovered && (Date.now() - lastInteractionTime > IDLE_DELAY)) {
     currentAngle -= AUTO_SPIN_SPEED * dt;
     currentVelocity = -AUTO_SPIN_SPEED;
 
@@ -1019,7 +1019,6 @@ const stage = document.getElementById("heroPortrait");
 const canvas = document.getElementById("portraitCanvas");
 const ctx = canvas.getContext("2d");
 const photoLayer = document.querySelector(".layer-photo");
-const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const trail = document.createElement("canvas");
 const tctx = trail.getContext("2d");
@@ -1244,8 +1243,6 @@ function localPoint(e) {
 }
 
 stage.addEventListener("pointermove", (e) => {
-  // Jejak tetap jalan apa pun pengaturan gerak sistem. Yang dihentikan oleh
-  // prefers-reduced-motion hanya gerakan mengikuti kursor (parallax).
   const { x, y } = localPoint(e);
   if (x < -20 || x > cssW + 20 || y < -20 || y > cssH + 20) return;
   points.push({ x, y, t: performance.now(), s: (Math.random() * stamps.length) | 0 });
@@ -1296,7 +1293,6 @@ function resetParallax() {
 }
 
 stage.addEventListener("pointermove", (e) => {
-  if (reduced) return;
   if (dragging) {
     tPx = clamp(dragBaseX + (e.clientX - dragStartX), -90, 90);
     tPy = clamp(dragBaseY + (e.clientY - dragStartY), -60, 60);
@@ -1318,7 +1314,6 @@ stage.addEventListener("pointermove", (e) => {
 stage.addEventListener("pointerleave", () => { if (!dragging) resetParallax(); });
 
 stage.addEventListener("pointerdown", (e) => {
-  if (reduced) return;
   dragging = true;
   dragStartX = e.clientX;
   dragStartY = e.clientY;

@@ -1391,10 +1391,6 @@ img, svg { display: block; max-width: 100%; }
   .certificate-back { order: 2; }
   .certificate-frame-caption { font-size: 9px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .certificate-frame, .certificate-stage-nav, .certificate-open, .certificate-back, .certificate-frame-button { transition: none; animation: none; }
-  .certificate-stage { scroll-behavior: auto; }
-}
 
 /* ---------- Contact ---------- */
 .contact .lead { max-width: 640px; margin: 0 0 26px; font-size: 18px; color: var(--ink-soft); }
@@ -1838,13 +1834,4 @@ html.is-preload .hero-bar {
   font-size: 19px;
   font-weight: 700;
   line-height: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .reveal-ready [data-reveal] { transition: none; opacity: 1; translate: none; transform: none; filter: none; }
-  .switch-icon, .project-wheel-rotor, .project-gondola, .project-thumb, .project-open-link { transition: none; animation: none; }
-  .certificate-stage.is-quake .certificate-rail,
-  .certificate-stage.is-quake .certificate-cord,
-  .certificate-stage.is-quake .certificate-frame { animation: none; }
 }
