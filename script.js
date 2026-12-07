@@ -32,7 +32,7 @@ const TRANSLATIONS = {
     "hero.switch_photo": "Tampilkan foto",
     "hero.switch_sub": "Ganti potret",
     "hero.view_cv": "Lihat CV",
-    "hero.cv_url": "https://drive.google.com/file/d/1sCihomI5TcwVGWuXB_B7Wl2ohQNiQMnC/view?usp=sharing",
+    "hero.cv_url": "https://drive.google.com/file/d/1REOC9IskobnYTsRbxnf8pB6ptqL9hcUV/view?usp=sharing",
 
     // About
     "about.title": "Tentang",
@@ -749,6 +749,30 @@ const CERTIFICATES = [
     },
     link: "https://drive.google.com/file/d/1lMWDG3B7pZ5rqANKxw4pm6Pd83jx_vNP/view"
   },
+  {
+    title: { id: "Generative AI", en: "Generative AI" },
+    kind: { id: "Pelatihan & keahlian AI", en: "AI training & skills" },
+    mark: "08",
+    style: "genai",
+    artDesc: { id: "Konsep AI generatif dan penerapannya.", en: "Generative AI concepts and applications." },
+    desc: {
+      id: "Sertifikat Generative AI yang memperluas pemahaman mengenai konsep kecerdasan buatan generatif serta pemanfaatannya dalam pengembangan solusi digital.",
+      en: "Generative AI certificate expanding foundational knowledge of generative artificial intelligence concepts and their application in digital solutions."
+    },
+    link: "https://drive.google.com/file/d/15Z_iCq3Gfmg-PkCYX6jactIiUSCnkWwW/view?usp=sharing"
+  },
+  {
+    title: { id: "ETS TOEIC", en: "ETS TOEIC" },
+    kind: { id: "Sertifikasi bahasa Inggris", en: "English proficiency" },
+    mark: "09",
+    style: "toeic",
+    artDesc: { id: "Kemampuan bahasa Inggris untuk komunikasi profesional.", en: "English proficiency for professional communication." },
+    desc: {
+      id: "Sertifikat ETS TOEIC sebagai bukti kemampuan bahasa Inggris dalam konteks komunikasi profesional dan lingkungan kerja internasional.",
+      en: "ETS TOEIC certificate demonstrating English language proficiency for professional communication and international workplace environments."
+    },
+    link: "https://drive.google.com/file/d/1vVZ7S4cckim2L9VgNG_Ra9SKSgL5KHzd/view?usp=sharing"
+  },
 ];
 
 const certificateGallery = document.getElementById("certificateGallery");
@@ -774,8 +798,8 @@ if (certificateGallery) {
   certificateGallery.innerHTML = `
     <div class="certificate-gallery-top" data-reveal style="--i: 1;"><span data-cert-rail-title>${escapeHTML(t("cert.rail"))}</span><span data-certificate-count>01 / ${String(CERTIFICATES.length).padStart(2, "0")}</span></div>
     <div class="certificate-stage" data-reveal style="--i: 2;" data-certificate-stage role="group" aria-label="${escapeHTML(t("cert.aria"))}">
-      <div class="certificate-rail" aria-hidden="true"><span></span></div>
       <div class="certificate-frames">
+        <div class="certificate-rail" aria-hidden="true"><span></span></div>
         ${CERTIFICATES.map((certificate, index) => `
           <button class="certificate-frame-button${index === 0 ? " is-active" : ""}" type="button" data-certificate-index="${index}" aria-label="${escapeHTML(t("cert.view_detail"))} ${escapeHTML(tText(certificate.title))}" aria-pressed="${index === 0}">
             <span class="certificate-cord" aria-hidden="true"></span>

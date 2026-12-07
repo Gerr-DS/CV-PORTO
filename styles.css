@@ -1052,9 +1052,9 @@ img, svg { display: block; max-width: 100%; }
 .certificate-gallery { --gallery-ink: #26313b; --gallery-muted: #707986; position: relative; max-width: 1160px; margin: 0 auto; }
 .certificate-gallery-top { display: flex; justify-content: space-between; align-items: center; padding: 0 8px 11px; color: var(--ink-soft); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; }
 .certificate-stage { position: relative; overflow-x: auto; overflow-y: hidden; padding: 0 6px 8px; scrollbar-width: thin; scrollbar-color: rgba(11, 16, 38, 0.25) transparent; }
-.certificate-rail { position: absolute; z-index: 0; top: 7px; left: 1%; right: 1%; height: 12px; border: 1px solid rgba(41, 49, 58, 0.28); border-radius: 3px; background: linear-gradient(to bottom, #fff 0%, #c9c9c4 17%, #f6f4ee 39%, #b2b3b0 53%, #e2e1dc 67%, #969b9c 100%); box-shadow: 0 5px 7px rgba(15, 23, 34, 0.11); }
+.certificate-rail { position: absolute; z-index: 0; top: 7px; left: 4px; right: 4px; height: 12px; border: 1px solid rgba(41, 49, 58, 0.28); border-radius: 3px; background: linear-gradient(to bottom, #fff 0%, #c9c9c4 17%, #f6f4ee 39%, #b2b3b0 53%, #e2e1dc 67%, #969b9c 100%); box-shadow: 0 5px 7px rgba(15, 23, 34, 0.11); }
 .certificate-rail::after { content: ""; position: absolute; inset: 2px 0 auto; height: 1px; background: rgba(255, 255, 255, 0.8); }
-.certificate-frames { position: relative; display: grid; grid-template-columns: repeat(7, minmax(112px, 1fr)); gap: clamp(12px, 1.6vw, 22px); min-width: 980px; padding: 0 10px 4px; }
+.certificate-frames { position: relative; display: grid; grid-template-columns: repeat(9, minmax(106px, 1fr)); gap: clamp(10px, 1.15vw, 15px); min-width: 1050px; padding: 0 10px 4px; }
 .certificate-frame-button { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 47px 0 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .certificate-cord { position: absolute; z-index: 0; top: 13px; left: 50%; width: 2px; height: 35px; background: linear-gradient(90deg, #9f9a8e, #faf8f1 45%, #9f9a8e); transform: translateX(-50%); }
 .certificate-cord::before { content: ""; position: absolute; top: -2px; left: 50%; width: 7px; height: 7px; border: 1px solid #a69b7d; border-radius: 50%; background: #d8bd7b; transform: translateX(-50%); box-shadow: 0 1px 2px #0003; }
@@ -1147,6 +1147,8 @@ img, svg { display: block; max-width: 100%; }
 .certificate-frame-ux { --print-paper: #f6eee8; --print-ink: #733f40; --print-accent: #c77a69; background: linear-gradient(135deg, #503335, #bc8070 27%, #633c3b 58%, #d2a18a 82%, #533431); }
 .certificate-frame-innovation { --print-paper: #f1edf5; --print-ink: #4e416d; --print-accent: #9b80b2; background: linear-gradient(135deg, #302540, #827193 25%, #41304e 58%, #ad9bb7 84%, #33273c); }
 .certificate-frame-sql { --print-paper: #eaf1f4; --print-ink: #26465b; --print-accent: #56869a; background: linear-gradient(135deg, #152a3a, #68869a 26%, #243d50 57%, #94aab2 82%, #1a3346); }
+.certificate-frame-genai { --print-paper: #edf4f6; --print-ink: #174652; --print-accent: #0f766e; background: linear-gradient(135deg, #0d2b36, #4c8693 26%, #143f4c 57%, #7ab0ba 82%, #0f303b); }
+.certificate-frame-toeic { --print-paper: #f6f2e8; --print-ink: #1f2e4d; --print-accent: #b58435; background: linear-gradient(135deg, #162138, #7b6c4a 26%, #243554 57%, #c4a468 82%, #19263f); }
 .certificate-frame-caption { display: -webkit-box; min-height: 31px; max-width: 100%; margin-top: 10px; overflow: hidden; color: var(--ink-soft); font-size: 10px; font-weight: 600; line-height: 1.35; text-align: center; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .certificate-frame-button.is-active .certificate-frame-caption { color: var(--teal); }
 .certificate-gallery.has-selection .certificate-stage { overflow: visible; }
@@ -1416,7 +1418,7 @@ img, svg { display: block; max-width: 100%; }
   .project-wheel { width: min(100%, 290px); --wheel-orbit: clamp(68px, 22vw, 86px); }
   .project-gondola { width: clamp(54px, 17vw, 66px); }
   .project-open-link { padding: 8px 10px; font-size: 10px; }
-  .certificate-frames { min-width: 760px; }
+  .certificate-frames { min-width: 920px; }
   .back-to-top { bottom: 14px; right: 14px; width: 38px; height: 38px; }
   .back-to-top svg { width: 38px; height: 38px; }
 }
